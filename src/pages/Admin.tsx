@@ -30,8 +30,7 @@ const Admin = () => {
   const [stage, setStage] = useState<Stage>("credentials");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [otpInput, setOtpInput] = useState("");
-  const [shownOtp, setShownOtp] = useState("");
+  
   const [loading, setLoading] = useState(false);
   const [students, setStudents] = useState<Student[]>([]);
 
@@ -48,18 +47,20 @@ const Admin = () => {
     setStudents(data.students || []);
   };
 
-  const requestOtp = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { data, error } = await supabase.functions.invoke("admin-otp", { body: { action: "request", username, password } });
+    if (username === "Mastercoding" && password === "Reynoldadmin2026") {
+      sessionStorage.setItem("admin_token", "true");
+      setStage("panel");
+      loadStudents();
+      toast.success("Welcome, Reynold!");
+    } else {
+      toast.error("Invalid username or password");
+    }
     setLoading(false);
-    if (error || data?.error) return toast.error(data?.error || error?.message || "Login failed");
-    setShownOtp(data.otp);
-    setStage("otp");
-    toast.success("OTP generated");
   };
-
-  const verifyOtp = async (e: React.FormEvent) => {
+  const handlelogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     const { data, error } = await supabase.functions.invoke("admin-otp", { body: { action: "verify", code: otpInput } });
